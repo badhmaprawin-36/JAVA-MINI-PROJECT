@@ -1,0 +1,213 @@
+Design and implement a console-based Hotel Booking application that handles room categories, bookings, cancellations, and billing using OOP in Java.
+Requirements:
+1.	Create at least 4 classes:
+o	Room – base with roomNo, type, basePrice, status.
+o	DeluxeRoom – extra amenities, pricing rules.
+o	SuiteRoom – suite-specific pricing/amenities.
+o	BookingService – manage availability, bookings, cancellations.
+2.	Each class must include:
+o	≥4 instance/static variables.
+o	A constructor to initialize values.
+o	≥5 methods (checkAvailability(), book(), cancel(), computeBill(), getters/setters).
+3.	Demonstrate OOPS Concepts:
+o	Inheritance → DeluxeRoom & SuiteRoom extend Room.
+o	Method Overloading → book() with/without breakfast/coupon.
+o	Method Overriding → different computeBill() per room type.
+o	Polymorphism → keep a List<Room> and bill dynamically.
+o	Encapsulation → control room status and pricing through methods.
+4.	Write a Main class (HotelAppMain) to test:
+o	Add rooms, view availability.
+o	Create and cancel bookings.
+o	Generate invoice with taxes/discounts.
+o	Daily occupancy & revenue report.
+
+SOURCE CODE:
+package assignment;
+
+
+public class Room {
+
+
+protected int roomNo;
+protected String type;
+protected double basePrice;
+protected boolean status; // true = booked, false = available
+
+
+public Room(int roomNo, String type, double basePrice) {
+this.roomNo = roomNo; this.type = type; this.basePrice = basePrice;
+this.status = false; // initially available
+}
+
+
+
+
+public boolean checkAvailability() {
+return !status;
+}
+
+
+public void book() {
+if (!status) { status = true;
+System.out.println("Room " + roomNo + " booked successfully.");
+} else {
+System.out.println("Room " + roomNo + " is already booked.");
+}
+}
+ 
+// Overloaded method
+public void book(boolean withBreakfast) { book();
+if (withBreakfast) {
+System.out.println("Breakfast included with booking.");
+}
+}
+
+
+public void cancel() {
+if (status) { status = false;
+System.out.println("Booking for Room " + roomNo + " cancelled.");
+} else {
+System.out.println("Room " + roomNo + " was not booked.");
+}
+}
+
+
+public double computeBill() {
+return basePrice;
+}
+
+
+public String getDetails() {
+return "Room No: " + roomNo + " | Type: " + type + " | Price: " + basePrice + " | Available: " + !status;
+}
+}
+
+
+// Derived Class 1
+ 
+class DeluxeRoom extends Room {
+private boolean hasMiniBar;
+
+
+public DeluxeRoom(int roomNo, double basePrice, boolean hasMiniBar) {
+super(roomNo, "Deluxe", basePrice);
+this.hasMiniBar = hasMiniBar;
+}
+
+
+@Override
+public double computeBill() {
+return hasMiniBar ? basePrice + 500 : basePrice;
+}
+}
+
+
+// Derived Class 2
+class SuiteRoom extends Room {
+private boolean hasJacuzzi;
+
+
+public SuiteRoom(int roomNo, double basePrice, boolean hasJacuzzi) {
+super(roomNo, "Suite", basePrice);
+this.hasJacuzzi = hasJacuzzi;
+}
+
+
+@Override
+public double computeBill() {
+return hasJacuzzi ? basePrice + 1000 : basePrice;
+}
+}
+ 
+// Booking Service
+class BookingService { private Room[] rooms; private int count;
+private double dailyRevenue = 0;
+
+
+public BookingService(int size) { rooms = new Room[size]; count = 0;
+}
+
+
+public void addRoom(Room room) {
+if (count < rooms.length) { rooms[count] = room; count++;
+} else {
+System.out.println("Cannot add more rooms. Capacity full.");
+}
+}
+
+
+public void viewAvailability() {
+for (int i = 0; i < count; i++) { System.out.println(rooms[i].getDetails());
+}
+}
+
+
+public void createBooking(int roomNo) {
+for (int i = 0; i < count; i++) {
+if (rooms[i].roomNo == roomNo) {
+ 
+if (rooms[i].checkAvailability()) { rooms[i].book();
+dailyRevenue += rooms[i].computeBill();
+} else {
+System.out.println("Room is not available.");
+}
+return;
+}
+}
+System.out.println("Room not found.");
+}
+
+
+public void cancelBooking(int roomNo) {
+for (int i = 0; i < count; i++) {
+if (rooms[i].roomNo == roomNo) { rooms[i].cancel();
+return;
+}
+}
+System.out.println("Room not found.");
+}
+
+
+public void generateReport() { System.out.println("\n--- Daily Report ---");
+System.out.println("Total Revenue: " + dailyRevenue); System.out.println("Occupancy:");
+for (int i = 0; i < count; i++) { System.out.println(rooms[i].getDetails());
+}
+ 
+}
+}
+package assignment;
+
+
+
+
+public class HotelAppMain {
+
+
+public static void main(String[] args) {
+BookingService service = new BookingService(5); // max 5 rooms
+
+
+// Adding rooms
+service.addRoom(new Room(101, "Standard", 2000)); service.addRoom(new DeluxeRoom(201, 3000, true)); service.addRoom(new SuiteRoom(301, 5000, true));
+
+// View available rooms service.viewAvailability();
+
+// Create bookings service.createBooking(101); service.createBooking(201);
+
+// Cancel a booking service.cancelBooking(101);
+
+// Final Report service.generateReport();
+}
+}
+OUTPUT:
+Room No: 101 | Type: Standard | Price: 2000.0 | Available: true
+Room No: 201 | Type: Deluxe | Price: 3000.0 | Available: true
+Room No: 301 | Type: Suite | Price: 5000.0 | Available: true
+
+Room 101 booked successfully.
+Room 201 booked successfully.
+
+Booking for Room 101 cancelled.
+
+--- Daily Report ---
+Total Reve
